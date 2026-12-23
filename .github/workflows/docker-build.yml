@@ -1,0 +1,14 @@
+name: docker build
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-Latest
+    steps:
+      - name: code lao
+        uses: actions/checkout@v4
+      - name: docker ni image lao
+        run: docker build -t portfolio .
