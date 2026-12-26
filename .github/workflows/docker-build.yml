@@ -1,26 +1,35 @@
-name: Docker Build and Test
+name: docker build and test
 
 "on":
   push:
-    branches:
-      - main
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: write    
 
 jobs:
-  build-and-test:
+  build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
+      - name: checkout code 
         uses: actions/checkout@v4
+      
+      - name: build docker image
+        run: docker build -t ghcr.io/dckuldeepahir/portfolio:latest .
+      
+      - name: run container 
+        run: docker run -d -p 8080:80 --name portfolio-test ghcr.io/dckuldeepahir/portfolio:latest
 
-      - name: Build Docker image
-        run: docker build -t portfolio .
+      - name: test website inside container 
+        run: sleep 3 && curl -f --retry 5 --retry-delay 2 --retry-all-errors http://Localhost:8080
 
-      - name: Run container
-        run: docker run -d -p 8080:80 --name portfolio-test portfolio
+      - name: login to gihub registry
+        run: echo "${{secrets.GITHUB_TOKEN}}" | docker login ghcr.io -u ${{github.actor}} --password-stdin
 
-      - name: Test website inside container
-        run: sleep 3 && curl -f --retry 5 --retry-delay 2 --retry-all-errors http://localhost:8080
+      - name: push image to github registry
+        run: docker push ghcr.io/dckuldeepahir/portfolio:latest
 
-      - name: Stop container
+      - name: stop container
         if: always()
         run: docker stop portfolio-test
