@@ -1,14 +1,26 @@
-name: docker build
+name: Docker Build and Test
 
-on:
+"on":
   push:
-    branches: [ main ]
+    branches:
+      - main
 
 jobs:
-  build:
-    runs-on: ubuntu-Latest
+  build-and-test:
+    runs-on: ubuntu-latest
     steps:
-      - name: code lao
+      - name: Checkout code
         uses: actions/checkout@v4
-      - name: docker ni image lao
+
+      - name: Build Docker image
         run: docker build -t portfolio .
+
+      - name: Run container
+        run: docker run -d -p 8080:80 --name portfolio-test portfolio
+
+      - name: Test website inside container
+        run: curl -f --retry 5 --retry-delay 2 http://localhost:8080
+
+      - name: Stop container
+        if: always()
+        run: docker stop portfolio-test
