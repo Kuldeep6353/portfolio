@@ -19,7 +19,7 @@ jobs:
         run: docker run -d -p 8080:80 --name portfolio-test portfolio
 
       - name: Test website inside container
-        run: curl -f --retry 5 --retry-delay 2 http://localhost:8080
+        run: sleep 3 && curl -f --retry 5 --retry-delay 2 --retry-all-errors http://localhost:8080
 
       - name: Stop container
         if: always()
